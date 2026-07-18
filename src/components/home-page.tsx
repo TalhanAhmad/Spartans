@@ -1,9 +1,11 @@
 "use client";
 
 import Image from "next/image";
-import { motion, useScroll, useTransform } from "framer-motion";
+import { AnimatePresence, motion, useScroll, useTransform } from "framer-motion";
 import { ArrowDown, ArrowRight, CalendarDays, Check, ChevronDown, Clock3, Instagram, Menu, Phone, Play, Quote, Shield, Swords, Trophy, Users, X, Zap } from "lucide-react";
 import { useEffect, useState } from "react";
+import { TrainingChallenge } from "./training-challenge";
+import { ChampionTraits } from "./champion-traits";
 
 const programs = [
   { name: "Mixed Martial Arts", tag: "All Levels", image: "https://images.unsplash.com/photo-1549719386-74dfcbf7dbed?auto=format&fit=crop&w=1000&q=85" },
@@ -26,16 +28,18 @@ export function HomePage() {
   const [menu, setMenu] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [openFaq, setOpenFaq] = useState(0);
+  const [loading, setLoading] = useState(true);
   const { scrollYProgress } = useScroll();
   const heroY = useTransform(scrollYProgress, [0, .18], [0, 120]);
-  useEffect(() => { const fn = () => setScrolled(window.scrollY > 40); window.addEventListener("scroll", fn); return () => window.removeEventListener("scroll", fn); }, []);
+  useEffect(() => { const fn = () => setScrolled(window.scrollY > 40); window.addEventListener("scroll", fn); const timer = window.setTimeout(() => setLoading(false), 1150); return () => { window.removeEventListener("scroll", fn); window.clearTimeout(timer); }; }, []);
 
   return <main>
+    <AnimatePresence>{loading && <motion.div className="loader" exit={{ opacity: 0 }} transition={{ duration: .45 }}><motion.div className="loader-mark" animate={{ scale: [1,1.08,1] }} transition={{ repeat: Infinity, duration: .72 }}>S</motion.div><strong>SPARTAN</strong><span>ENTER THE ARENA</span><i/></motion.div>}</AnimatePresence>
     <motion.div className="progress" style={{ scaleX: scrollYProgress }} />
     <header className={scrolled ? "nav nav--solid" : "nav"}>
       <a className="brand" href="#top"><span className="brand-mark">S</span><span>SPARTAN<small>MMA ACADEMY</small></span></a>
       <nav className={menu ? "nav-links open" : "nav-links"} aria-label="Primary navigation">
-        {["Programs","About","Coaches","Schedule","Pricing"].map(x => <a key={x} href={`#${x.toLowerCase()}`} onClick={() => setMenu(false)}>{x}</a>)}
+        {["Programs","Challenge","About","Schedule","Pricing"].map(x => <a key={x} href={`#${x.toLowerCase()}`} onClick={() => setMenu(false)}>{x}</a>)}
         <a className="nav-cta" href="#contact">BOOK A FREE TRIAL <ArrowRight size={16}/></a>
       </nav>
       <button className="menu" aria-label={menu ? "Close menu" : "Open menu"} onClick={() => setMenu(!menu)}>{menu ? <X/> : <Menu/>}</button>
@@ -59,6 +63,10 @@ export function HomePage() {
     <section className="stats" aria-label="Academy statistics">
       {[["500+","ACTIVE STUDENTS"],["20+","PRO FIGHTERS"],["15","YEARS OF LEGACY"],["50+","CHAMPIONSHIP MEDALS"]].map(([n,l],i)=><motion.div {...reveal} transition={{duration:.5,delay:i*.08}} key={l}><strong>{n}</strong><span>{l}</span></motion.div>)}
     </section>
+
+    <ChampionTraits />
+
+    <TrainingChallenge />
 
     <section className="section programs" id="programs">
       <motion.div className="section-head" {...reveal}><div><p className="kicker">CHOOSE YOUR FIGHT</p><h2>FORGED FOR<br/><em>EVERY LEVEL</em></h2></div><p>Whether you&apos;re stepping onto the mat for the first time or preparing for your next fight, there&apos;s a path built for you.</p></motion.div>

@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import "./font-vars.css";
+import "./interactions.css";
+import "./traits.css";
 
 export const metadata: Metadata = {
   title: "Spartan MMA Academy | Train Like a Champion",
